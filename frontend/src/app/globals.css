@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+/* Registered so the whole room can cross-fade to a new album palette over 1.2s. */
+@property --c-dominant { syntax: "<color>"; inherits: true; initial-value: #c9822b; }
+@property --c-accent { syntax: "<color>"; inherits: true; initial-value: #f2b45a; }
+@property --c-shadow { syntax: "<color>"; inherits: true; initial-value: #1a120b; }
+@property --c-light { syntax: "<color>"; inherits: true; initial-value: #f3e3c3; }
+
+:root {
+  --c-dominant: #c9822b;
+  --c-accent: #f2b45a;
+  --c-shadow: #1a120b;
+  --c-light: #f3e3c3;
+  --paper: #eee4cf;
+  --paper-ink: #1b140d;
+  --hair: color-mix(in srgb, var(--c-light) 16%, transparent);
+  transition: --c-dominant 1.2s cubic-bezier(0.4, 0, 0.2, 1), --c-accent 1.2s cubic-bezier(0.4, 0, 0.2, 1),
+    --c-shadow 1.2s cubic-bezier(0.4, 0, 0.2, 1), --c-light 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@theme inline {
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jbmono), ui-monospace, monospace;
+  --color-dom: var(--c-dominant);
+  --color-acc: var(--c-accent);
+  --color-shade: var(--c-shadow);
+  --color-lite: var(--c-light);
+  --color-paper: var(--paper);
+  --color-pink: var(--paper-ink);
+}
+
+html {
+  background: var(--c-shadow);
+}
+body {
+  background: var(--c-shadow);
+  color: var(--c-light);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+::selection {
+  background: var(--c-accent);
+  color: var(--c-shadow);
+}
+:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 3px;
+}
+
+/* ---- film grain */
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 1.4s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ---- type helpers */
+.label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+.serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.88;
+}
+.hair { border-color: var(--hair); }
+.paper {
+  background: var(--paper);
+  color: var(--paper-ink);
+}
+.paper .hair { border-color: rgba(27, 20, 13, 0.2); }
+
+/* crop marks like a printed sleeve */
+.crop { position: relative; }
+.crop::before, .crop::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 1px solid currentColor;
+  opacity: 0.45;
+  pointer-events: none;
+}
+.crop::before { top: -8px; left: -8px; border-right: 0; border-bottom: 0; }
+.crop::after { bottom: -8px; right: -8px; border-left: 0; border-top: 0; }
+
+.btn {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  border: 1px solid var(--hair);
+  padding: 0.55rem 0.9rem;
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
+}
+.btn:hover { background: var(--c-accent); color: var(--c-shadow); border-color: var(--c-accent); }
+.paper .btn { border-color: rgba(27, 20, 13, 0.35); }
+.paper .btn:hover { background: var(--paper-ink); color: var(--paper); border-color: var(--paper-ink); }
+
+/* ---- animation */
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes ping-once {
+  0% { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(4.2); opacity: 0; }
+}
+@keyframes dash-flow { to { stroke-dashoffset: -24; } }
+@keyframes vu { 0%, 100% { transform: scaleY(0.12); } 50% { transform: scaleY(1); } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes reel { to { transform: rotate(360deg); } }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.ping-once { animation: ping-once 1.2s ease-out forwards; }
+.marquee { display: inline-flex; white-space: nowrap; animation: marquee 18s linear infinite; }
+.caret::after { content: "▍"; margin-left: 2px; animation: blink 1s steps(2) infinite; }
+
+/* dust shelf: worn sleeves glow, forgotten ones are desaturated and pushed back; hover blows the dust off */
+.sleeve {
+  transform-style: preserve-3d;
+  transform: rotateY(-24deg) translateY(var(--lift)) scale(var(--sc));
+  transform-origin: bottom left;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sleeve:hover, .sleeve:focus-visible { transform: rotateY(0deg) translateY(-26px) scale(1.04); z-index: 200 !important; }
+.sleeve-art {
+  filter: saturate(calc(1 - var(--dust) * 0.88)) brightness(calc(1 - var(--dust) * 0.28)) sepia(calc(var(--dust) * 0.28));
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.8), 0 0 calc(var(--glow) * 60px) calc(var(--glow) * 6px) color-mix(in srgb, var(--c-accent) calc(var(--glow) * 55%), transparent);
+  transition: filter 0.8s ease, box-shadow 0.8s ease;
+}
+.sleeve:hover .sleeve-art, .sleeve:focus-visible .sleeve-art { filter: none; }
+.sleeve-dust {
+  opacity: calc(var(--dust) * 0.85);
+  background-color: rgba(180, 170, 150, 0.35);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='d'><feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3'/><feColorMatrix values='0 0 0 0 .85  0 0 0 0 .8  0 0 0 0 .7  0 0 0 1.6 -.55'/></filter><rect width='100%' height='100%' filter='url(%23d)'/></svg>");
+  mix-blend-mode: screen;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+.sleeve:hover .sleeve-dust, .sleeve:focus-visible .sleeve-dust { opacity: 0; }
+
+/* receipt zig-zag edge */
+.receipt {
+  --z: 8px;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--z) * 2) 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--z) * 2) 100%;
+  padding-bottom: 12px;
+}
+
+/* lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+.hide-scroll { scrollbar-width: none; }
+.hide-scroll::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .grain { animation: none; }
+}
