@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Spotify AI Platform — Frontend ("The Listening Room")
+
+Next.js 16 (App Router) dashboard for the Spotify AI Platform.
+
+## Features
+
+- **The Pulse (`/`)**: Live playback hero with procedural/cover-art palette extraction and visualizer
+- **Pipeline Strip (`/pipeline`)**: Live SSE stage events (`spotify → kafka → spark → iceberg`) and pipeline health
+- **Constellation**: Interactive artist star-map, genre clusters, and concentration curve (D3 + Canvas 2D)
+- **Listening Clock**: Weekday × hour listening heatmap and 60-day volume view
+- **Dust Shelf**: Saved tracks vs. observed plays
+- **Skip Graveyard**: Completion rates and quick-drop (<30s) breakdown
+- **Artist Detail (`/artist/[id]`)**: Per-artist stats, listening hours, tracks, and MusicBrainz metadata
+- **Ask the Booth (`/booth`)**: Streaming AI Analyst interface with inline SVG charts
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) (or `npx next start -p 3001` after `npm run build` if port 3000 is in use).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment Variables (Optional)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `DATABASE_URL`: PostgreSQL connection string for persistent Drizzle ORM storage. If omitted, the server automatically runs with an in-memory dataset.
+- `NEXT_PUBLIC_API_URL`: Base URL of the FastAPI backend (e.g. `http://127.0.0.1:8000`) when connecting to a live backend.
 
-## Learn More
+## Deployment (Vercel)
 
-To learn more about Next.js, take a look at the following resources:
+1. Import this repository in Vercel and set **Root Directory** to `frontend`.
+2. Deploy — works out of the box in standalone mode, or attach `DATABASE_URL` for PostgreSQL persistence.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [docs/FRONTEND_AUDIT.md](./docs/FRONTEND_AUDIT.md) for the full API contract and architecture notes.

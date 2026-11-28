@@ -147,21 +147,21 @@ Artist information can be enriched using MusicBrainz, including metadata such as
 
 This allows the AI Analyst to combine personal listening analytics with external artist metadata.
 
-### Dashboard
+### Dashboard ("The Listening Room")
 
-The Next.js dashboard provides:
+The redesigned Next.js dashboard in `frontend/` provides an interactive multi-view experience:
 
-* Current playback
-* Overview metrics
-* Listening activity
-* Top artists
-* Top tracks
-* Listening profile
-* Artist concentration
-* Saved vs. listened analysis
-* Completion behavior
-* Recent listening
-* AI Analyst
+* **The Pulse** (`/`) — live playback hero with cover-art palette extraction, vinyl/record visualizer, and transport controls
+* **Live Pipeline Strip** (`/pipeline`) — real-time SSE stream of `spotify → kafka → spark → iceberg` stage events and node health
+* **This Week** — editorial weekly listening summary and deltas
+* **Constellation** — interactive D3 / Canvas 2D star-map of artists, clusters, and concentration curve
+* **Listening Clock** — weekday × hour activity matrix and daily listening volumes
+* **Dust Shelf** — saved tracks vs. observed plays comparison
+* **Skip Graveyard** — track completion rates and quick-drop (<30s) analysis
+* **Artist Detail** (`/artist/[id]`) — per-artist stats, listening hours, tracks, and MusicBrainz metadata
+* **Ask the Booth** (`/booth`) — streaming AI Analyst chat with inline SVG charts (`bars`, `hours`, `lorenz`)
+
+The frontend includes Next.js `/api/*` routes with optional PostgreSQL (`DATABASE_URL` via Drizzle ORM) and automatically falls back to an in-memory/mock dataset when Postgres or the FastAPI backend is offline.
 
 ---
 
@@ -187,10 +187,12 @@ The Next.js dashboard provides:
 
 ### Frontend
 
-* Next.js
-* React
+* Next.js 16 (App Router) & React 19
 * TypeScript
-* Tailwind CSS
+* Tailwind CSS v4
+* D3, Motion, & Lenis
+* TanStack Query & Zustand
+* Drizzle ORM (optional PostgreSQL)
 
 ### Infrastructure
 
@@ -206,10 +208,22 @@ The Next.js dashboard provides:
 spotify-ai-platform/
 │
 ├── frontend/
-│   ├── app/
-│   │   ├── layout.tsx
-│   │   ├── page.tsx
-│   │   └── globals.css
+│   ├── docs/
+│   │   └── FRONTEND_AUDIT.md
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── api/            # Next.js API routes (analytics, now-playing, stream, booth, health)
+│   │   │   ├── artist/[id]/    # Artist detail page
+│   │   │   ├── booth/          # AI Analyst booth page
+│   │   │   ├── pipeline/       # Live pipeline log page
+│   │   │   ├── globals.css
+│   │   │   ├── layout.tsx
+│   │   │   └── page.tsx
+│   │   ├── components/         # Pulse, Constellation, ListeningClock, DustShelf, SkipGraveyard, Booth
+│   │   ├── db/                 # Drizzle schema & optional PostgreSQL client
+│   │   ├── hooks/
+│   │   └── lib/                # Analytics, API client/hooks, mock generator, theme extractor
+│   ├── drizzle.config.json
 │   ├── package.json
 │   └── tsconfig.json
 │
